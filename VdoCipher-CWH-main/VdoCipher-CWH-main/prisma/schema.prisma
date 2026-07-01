@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  name      String
+  email     String     @unique
+  password  String
+  role      String     @default("student")
+  isBlocked Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  purchases Purchase[]
+}
+
+model Course {
+  id          String     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  title       String
+  description String
+  videos      Video[]
+  purchases   Purchase[]
+  createdAt   DateTime   @default(now())
+}
+
+model Purchase {
+  id        String   @id @default(dbgenerated("(gen_random_uuid())::text"))
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  course    Course   @relation(fields: [courseId], references: [id])
+  courseId  String
+  status    String   @default("paid")
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+}
+
+model Video {
+  id        String   @id @default(dbgenerated("(gen_random_uuid())::text"))
+  title     String
+  vdoId     String
+  order     Int
+  course    Course   @relation(fields: [courseId], references: [id])
+  courseId  String
+  createdAt DateTime @default(now())
+}
